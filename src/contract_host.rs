@@ -1,0 +1,112 @@
+use crate::ContractServices;
+use gtk4::gio::DBusConnection;
+use smearor_presentation::PresentationBackend;
+use smearor_presentation_dbus::EnvironmentOverrides as PresentationEnvironmentOverrides;
+use smearor_presentation_dbus::PresentationService;
+use smearor_rotation_dbus::EnvironmentOverrides as RotationEnvironmentOverrides;
+use smearor_rotation_dbus::RotationService;
+use smearor_theme::StyleBackend;
+use smearor_theme_dbus::EnvironmentOverrides as StyleEnvironmentOverrides;
+use smearor_theme_dbus::StyleService;
+use smearor_translucency::SurfaceBackend;
+use smearor_translucency_dbus::EnvironmentOverrides as SurfaceEnvironmentOverrides;
+use smearor_translucency_dbus::SurfaceService;
+use smearor_wrot_rotation::RotationBackend;
+use std::rc::Rc;
+
+/// The contract backend bundle: one `io.smearor.*` interface each.
+///
+/// [`Self::install`] applies the spawn-time `IO_SMEAROR_*`
+/// environment overrides to every armed backend (desired state the
+/// process manager recorded - including writes made while the child
+/// was down - survives a restart this way) and registers each service
+/// on `connection`. `None` skips the bus work entirely - test runs
+/// and windowed runs under a plain `GApplication` still get the
+/// overrides applied and the [`ContractServices`] keep-alive to poll.
+///
+/// Only the interfaces an app honestly serves are armed - an unset
+/// backend registers nothing.
+#[derive(Debug, Default)]
+pub struct ContractHost {
+    /// `io.smearor.Rotation1` backend, when armed.
+    pub(crate) rotation: Option<Rc<dyn RotationBackend>>,
+    /// `io.smearor.Surface1` backend, when armed.
+    pub(crate) surface: Option<Rc<dyn SurfaceBackend>>,
+    /// `io.smearor.Style1` backend, when armed.
+    pub(crate) style: Option<Rc<dyn StyleBackend>>,
+    /// `io.smearor.Presentation1` backend, when armed.
+    pub(crate) presentation: Option<Rc<dyn PresentationBackend>>,
+}
+
+impl ContractHost {
+    /// An empty host - arm interfaces with the `with_*` setters.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Arms `io.smearor.Rotation1` with `backend`.
+    pub fn with_rotation(mut self, backend: Rc<dyn RotationBackend>) -> Self {
+        self.rotation = Some(backend);
+        self
+    }
+
+    /// Arms `io.smearor.Surface1` with `backend`.
+    pub fn with_surface(mut self, backend: Rc<dyn SurfaceBackend>) -> Self {
+        self.surface = Some(backend);
+        self
+    }
+
+    /// Arms `io.smearor.Style1` with `backend`.
+    pub fn with_style(mut self, backend: Rc<dyn StyleBackend>) -> Self {
+        self.style = Some(backend);
+        self
+    }
+
+    /// Arms `io.smearor.Presentation1` with `backend`.
+    pub fn with_presentation(mut self, backend: Rc<dyn PresentationBackend>) -> Self {
+        self.presentation = Some(backend);
+        self
+    }
+
+    /// Applies the `IO_SMEAROR_*` environment overrides to every
+    /// armed backend and registers its service on `connection`
+    /// (`None` registers nothing). Returns the [`ContractServices`]
+    /// keep-alive bundle - drop it to unregister.
+    pub fn install(self, connection: Option<&DBusConnection>) -> ContractServices {
+        if let Some(backend) = &self.rotation {
+            RotationEnvironmentOverrides::from_env().apply(&**backend);
+        }
+        if let Some(backend) = &self.surface {
+            SurfaceEnvironmentOverrides::from_env().apply(&**backend);
+        }
+        if let Some(backend) = &self.style {
+            StyleEnvironmentOverrides::from_env().apply(&**backend);
+        }
+        if let Some(backend) = &self.presentation {
+            PresentationEnvironmentOverrides::from_env().apply(&**backend);
+        }
+        ContractServices {
+            _rotation_service: connection.and_then(|connection| {
+                self.rotation
+                    .as_ref()
+                    .and_then(|backend| RotationService::register_backend(connection, backend.clone()))
+            }),
+            _surface_service: connection.and_then(|connection| {
+                self.surface
+                    .as_ref()
+                    .and_then(|backend| SurfaceService::register_backend(connection, backend.clone()))
+            }),
+            _style_service: connection.and_then(|connection| {
+                self.style
+                    .as_ref()
+                    .and_then(|backend| StyleService::register_backend(connection, backend.clone()))
+            }),
+            _presentation_service: connection.and_then(|connection| {
+                self.presentation
+                    .as_ref()
+                    .and_then(|backend| PresentationService::register_backend(connection, backend.clone()))
+            }),
+            host: self,
+        }
+    }
+}

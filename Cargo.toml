@@ -1,0 +1,22 @@
+[package]
+name = "smearor-shell"
+version = "0.1.0"
+description = "Contract host for the io.smearor.* D-Bus interfaces - registers the backend-path services (Rotation1, Surface1, Style1, Presentation1), applies IO_SMEAROR_* environment overrides and drives the tick poll"
+authors = ["Andreas Schaeffer <hanack@nooblounge.net>"]
+edition = "2024"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/smearor/smearor-shell"
+homepage = "https://smearor.io/"
+rust-version = "1.98.0"
+
+[dependencies]
+gtk4 = { version = "0.11", features = ["v4_12"] }
+smearor-presentation = { git = "https://github.com/smearor/smearor-presentation.git" }
+smearor-presentation-dbus = { git = "https://github.com/smearor/smearor-presentation.git" }
+smearor-rotation-dbus = { git = "https://github.com/smearor/smearor-wrot-rotation.git" }
+smearor-theme = { git = "https://github.com/smearor/smearor-theme.git" }
+smearor-theme-dbus = { git = "https://github.com/smearor/smearor-theme.git" }
+smearor-translucency = { git = "https://github.com/smearor/smearor-translucency.git" }
+smearor-translucency-dbus = { git = "https://github.com/smearor/smearor-translucency.git" }
+smearor-wrot-rotation = { git = "https://github.com/smearor/smearor-wrot-rotation.git" }
