@@ -90,10 +90,10 @@ impl SmearorShell {
         presentation.install(window.upcast_ref::<gtk4::Window>());
 
         let services = ContractHost::new()
-            .with_rotation(Rc::new(widget.clone()))
-            .with_surface(Rc::new(translucency.clone()))
-            .with_style(Rc::new(theme.clone()))
-            .with_presentation(Rc::new(presentation.clone()))
+            .with_rotation(widget.clone())
+            .with_surface(translucency.clone())
+            .with_style(theme.clone())
+            .with_presentation(presentation.clone())
             .install(window.application().and_then(|application| application.dbus_connection()).as_ref());
 
         Self::watch_toplevels(&widget);

@@ -44,27 +44,29 @@ impl ContractHost {
         Self::default()
     }
 
-    /// Arms `io.smearor.Rotation1` with `backend`.
-    pub fn with_rotation(mut self, backend: Rc<dyn RotationBackend>) -> Self {
-        self.rotation = Some(backend);
+    /// Arms `io.smearor.Rotation1` with `backend` - the host wraps it
+    /// in the `Rc` the services share, so callers pass the concrete
+    /// backend directly.
+    pub fn with_rotation(mut self, backend: impl RotationBackend + 'static) -> Self {
+        self.rotation = Some(Rc::new(backend));
         self
     }
 
     /// Arms `io.smearor.Surface1` with `backend`.
-    pub fn with_surface(mut self, backend: Rc<dyn SurfaceBackend>) -> Self {
-        self.surface = Some(backend);
+    pub fn with_surface(mut self, backend: impl SurfaceBackend + 'static) -> Self {
+        self.surface = Some(Rc::new(backend));
         self
     }
 
     /// Arms `io.smearor.Style1` with `backend`.
-    pub fn with_style(mut self, backend: Rc<dyn StyleBackend>) -> Self {
-        self.style = Some(backend);
+    pub fn with_style(mut self, backend: impl StyleBackend + 'static) -> Self {
+        self.style = Some(Rc::new(backend));
         self
     }
 
     /// Arms `io.smearor.Presentation1` with `backend`.
-    pub fn with_presentation(mut self, backend: Rc<dyn PresentationBackend>) -> Self {
-        self.presentation = Some(backend);
+    pub fn with_presentation(mut self, backend: impl PresentationBackend + 'static) -> Self {
+        self.presentation = Some(Rc::new(backend));
         self
     }
 
