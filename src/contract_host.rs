@@ -69,10 +69,12 @@ impl ContractHost {
     }
 
     /// Applies the `IO_SMEAROR_*` environment overrides to every
-    /// armed backend and registers its service on `connection`
-    /// (`None` registers nothing). Returns the [`ContractServices`]
-    /// keep-alive bundle - drop it to unregister.
-    pub fn install(self, connection: Option<&DBusConnection>) -> ContractServices {
+    /// armed backend - spawn-time desired state the process manager
+    /// injected. Called by [`Self::install`]; calling it separately
+    /// (with [`Self::register`]) lets an app interpose a step between
+    /// overrides and registration - e.g. arming a `notify` funnel
+    /// that must not see the spawn-time writes.
+    pub fn apply_overrides(&self) {
         if let Some(backend) = &self.rotation {
             RotationEnvironmentOverrides::from_env().apply(&**backend);
         }
@@ -85,6 +87,14 @@ impl ContractHost {
         if let Some(backend) = &self.presentation {
             PresentationEnvironmentOverrides::from_env().apply(&**backend);
         }
+    }
+
+    /// Registers every armed backend's service on `connection`
+    /// (`None` registers nothing). Returns the [`ContractServices`]
+    /// keep-alive bundle - drop it to unregister. Does not apply
+    /// environment overrides; pair with [`Self::apply_overrides`]
+    /// or use [`Self::install`].
+    pub fn register(self, connection: Option<&DBusConnection>) -> ContractServices {
         ContractServices {
             _rotation_service: connection.and_then(|connection| {
                 self.rotation
@@ -108,5 +118,14 @@ impl ContractHost {
             }),
             host: self,
         }
+    }
+
+    /// Applies the `IO_SMEAROR_*` environment overrides to every
+    /// armed backend and registers its service on `connection`
+    /// (`None` registers nothing). Returns the [`ContractServices`]
+    /// keep-alive bundle - drop it to unregister.
+    pub fn install(self, connection: Option<&DBusConnection>) -> ContractServices {
+        self.apply_overrides();
+        self.register(connection)
     }
 }

@@ -10,13 +10,29 @@ repository = "https://github.com/smearor/smearor-shell"
 homepage = "https://smearor.io/"
 rust-version = "1.98.0"
 
+[features]
+# The widget-path shell: `SmearorShell` wraps an `adw::ApplicationWindow`'s
+# content in the RotationWidget -> SmearorTranslucency -> SmearorPopoverLayer
+# -> SmearorOverlay stack and mirrors rotation into dialogs and GTK-internal
+# toplevels.
+adwaita = [
+    "dep:libadwaita",
+    "dep:smearor-dialog",
+    "dep:smearor-rotation-popover",
+    "smearor-theme/adwaita",
+]
+
 [dependencies]
 gtk4 = { version = "0.11", features = ["v4_12"] }
+libadwaita = { version = "0.9", features = ["v1_9"], optional = true }
+smearor-dialog = { git = "https://github.com/smearor/smearor-dialog.git", optional = true }
 smearor-presentation = { git = "https://github.com/smearor/smearor-presentation.git" }
 smearor-presentation-dbus = { git = "https://github.com/smearor/smearor-presentation.git" }
 smearor-rotation-dbus = { git = "https://github.com/smearor/smearor-wrot-rotation.git" }
+smearor-rotation-popover = { git = "https://github.com/smearor/smearor-wrot-rotation.git", optional = true }
 smearor-theme = { git = "https://github.com/smearor/smearor-theme.git" }
 smearor-theme-dbus = { git = "https://github.com/smearor/smearor-theme.git" }
 smearor-translucency = { git = "https://github.com/smearor/smearor-translucency.git" }
 smearor-translucency-dbus = { git = "https://github.com/smearor/smearor-translucency.git" }
 smearor-wrot-rotation = { git = "https://github.com/smearor/smearor-wrot-rotation.git" }
+tracing = "0.1"

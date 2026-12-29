@@ -13,6 +13,7 @@ use smearor_translucency_dbus::SurfaceService;
 /// its source, diffs and fires the armed `watch` callback on a moved
 /// value. Backends with a real change signal no-op through the trait
 /// default - `poll` stays a cheap unconditional call.
+#[derive(Debug)]
 pub struct ContractServices {
     /// The armed backends - `poll` drives their periodic diff.
     pub(crate) host: ContractHost,
