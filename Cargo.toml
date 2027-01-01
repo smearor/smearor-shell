@@ -25,6 +25,7 @@ adwaita = [
 [dependencies]
 gtk4 = { version = "0.11", features = ["v4_12"] }
 libadwaita = { version = "0.9", features = ["v1_9"], optional = true }
+smearor-commons-contract = { git = "https://github.com/smearor/smearor-commons.git" }
 smearor-dialog = { git = "https://github.com/smearor/smearor-dialog.git", optional = true }
 smearor-presentation = { git = "https://github.com/smearor/smearor-presentation.git" }
 smearor-presentation-dbus = { git = "https://github.com/smearor/smearor-presentation.git" }
